@@ -1,13 +1,13 @@
 # 安装说明（给接收方）
 
-本包是 **DeepSeek Harness（DSH）插件** `dsh-plugin-obi-toolchain` **v1.2.0**，内含 1 份技能与 19 个工具：
+本包是 **DeepSeek Harness（DSH）插件** `dsh-plugin-obi-toolchain` **v1.2.1**，内含 1 份技能与 19 个工具：
 
 | 内容 | 说明 |
 |---|---|
 | 技能 `obi-research` | 方法论 + 证据规则 + 19 个工具速查；深度参考在 `skills/obi-research/reference/`（`obi-service.md` 算法服务契约、`zdic-site.md` 站点解析与合规） |
 | 工具 `obi_*`（10 个） | 甲骨文算法服务：识别、比对、语料检索、释文、取图、检测 |
 | 工具 `zdic_*`（9 个） | 汉典 zdic.net：字头、释义、字书、音韵、字形谱系、甲骨著录号、字形栅格化、索引 |
-| 附件 | `client.py`（远程数据服务客户端）、`obi_tools.py`（Python 客户端）、`seq_tools.py`（整片语序）、`rubbing_abbr.md`（著录缩写表） |
+| 附件 | `obi_tools.py`（算法服务 Python 客户端）、`seq_tools.py`（整片语序）、`analyze_glyph.py` / `parts_annotate.py` / `viz_seq.py`、`rubbing_abbr.md`（著录缩写表） |
 
 ---
 
@@ -27,7 +27,7 @@
 ## 二、安装（方式 A：手工放入 profile，推荐，不需要 pnpm）
 
 ```powershell
-# 1) 解压后进入包目录（解压出来是 dsh-plugin-obi-toolchain-1.2.0/）
+# 1) 解压后进入包目录（解压出来是 dsh-plugin-obi-toolchain-1.2.1/）
 $pkg = "C:\path\to\dsh-plugin-obi-toolchain-1.2.0"
 $dest = "$env:USERPROFILE\.dsh\profiles\web\node_modules\dsh-plugin-obi-toolchain"
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
@@ -48,7 +48,7 @@ Linux/macOS 等价命令：`cp -r lib skills package.json README.md cordis.patch
     - id: obi-toolchain
       name: 'dsh-plugin-obi-toolchain'
       config:
-        # 模型算法服务根地址（obi_* 工具走它；与下面 §四 的字库数据服务 obi-data-api 无关）
+        # 模型算法服务根地址（obi_* 工具走它）
         baseUrl: 'https://obi-gateway.example.com/obi'
         hashNameMode: 'path'
         registerZdicTools: true
@@ -91,28 +91,10 @@ dsh plugin --profile web add file:/path/to/dsh-plugin-obi-toolchain-1.2.0
 
 ---
 
-## 四、远程数据服务（技能 §11 用到的第三个来源）
+## 四、内部数据服务（不在本仓库）
 
-技能 §11 描述的三个数据源（字形向量库 22 万条 / 构件部首库 / 知识图谱 699,346 字位）**不在本包内**，通过 HTTP 服务访问：
-
-| 项 | 值 |
-|---|---|
-| 地址 | 由部署方提供（形如 https://<host>/<prefix>）；本机默认 http://127.0.0.1:8791 |
-| 鉴权 | 请求头 `X-API-Key: <密钥>`（密钥由服务部署方提供；`/health` 免鉴权） |
-| 客户端 | 包内 `skills/obi-research/client.py`；或环境变量 `OBI_API_KEY` |
-
-```python
-import sys; sys.path.insert(0, "<包目录>/skills/obi-research")
-from client import ObiDataClient
-c = ObiDataClient(api_key="<密钥>")
-print(c.health())                       # 三源规模
-print(c.investigate("glyph.png"))       # 一条链：形近→今字→构件→知识图谱
-```
-
-> 若拿不到服务或网络不通，**本插件的其余功能不受影响**：`obi_*`（算法服务）与 `zdic_*`（汉典站点）照常可用；
-> 这一节只多一层"候选/证据"，不是必需依赖。
-
----
+字库/语料服务（字形向量、构件库、知识图谱、释文稿）**不随本仓库分发**，数据不可开源。
+插件与技能包都不依赖它；需要时由部署方另行提供，本仓库只覆盖模型算法服务与汉典站点。
 
 ## 五、卸载
 
@@ -124,11 +106,11 @@ Remove-Item "$env:USERPROFILE\.dsh\profiles\web\node_modules\dsh-plugin-obi-tool
 
 ---
 
-## 六、包内文件清单（v1.2.0）
+## 六、包内文件清单（v1.2.1）
 
 ```
-dsh-plugin-obi-toolchain-1.2.0/
-├─ package.json                    # name=dsh-plugin-obi-toolchain, version=1.2.0
+dsh-plugin-obi-toolchain-1.2.1/
+├─ package.json                    # name=dsh-plugin-obi-toolchain, version=1.2.1
 ├─ README.md                       # 完整设计与实现说明（含配置项、合规约束、设计取舍）
 ├─ INSTALL.md                       # 本文件
 ├─ cordis.patch.example.yml         # 补丁层示例（算法服务 / 网点抓取 / 通用三段）
@@ -145,7 +127,6 @@ dsh-plugin-obi-toolchain-1.2.0/
 │       │   ├─ obi-service.md       # 算法服务完整契约与实测记录
 │       │   └─ zdic-site.md         # 站点结构、解析契约、robots 与栅格化
 │       ├─ obi_tools.py             # Python 客户端（可直接 import）
-│       ├─ client.py                # 远程数据服务客户端
 │       ├─ seq_tools.py             # 整片语序与释文
 │       ├─ analyze_glyph.py / parts_annotate.py / viz_seq.py
 │       └─ rubbing_abbr.md          # 拓片著录缩写对照表

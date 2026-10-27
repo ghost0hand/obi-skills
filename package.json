@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-obi-toolchain",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "甲骨文研究工具链 DSH 插件：obi_* 算法服务工具（10 个）＋ zdic_* 汉典站点工具（9 个），一份 obi-research 技能（方法论 + 证据规则 + 深度参考）。",
   "type": "module",

@@ -142,7 +142,7 @@ def build_html(spec, img_path, out_html):
 <h2>部件明细</h2>
 <table><tr><th>部件</th><th>像素 box</th><th>尺寸</th><th>说明</th></tr>{rows}</table>
 {extra}
-<div class="warn">本页判读均为<b>线索而非结论</b>：构件归属来自 obi-data-api 构件库与甲骨文算法服务，
+<div class="warn">本页判读均为<b>线索而非结论</b>：构件归属来自内部构件库与甲骨文算法服务，
 传世字书来自汉典 zdic.net，文献论述来自甲骨学语料检索——来源都可能出错；
 「未释／未给今字」只说明该来源未覆盖，<b>不构成否定</b>。定论须核对原拓与权威考释。</div>
 </body></html>"""

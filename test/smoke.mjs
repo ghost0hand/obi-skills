@@ -104,7 +104,7 @@ check('技能正文指向两份深度参考', skillText.includes('reference/obi-
 check('技能带 source（注册契约必填）', registeredSkills.every((s) => typeof s.source === 'string' && s.source.length > 0), String(skill?.source))
 check('技能 resourceBase 指向真实目录', registeredSkills.every((s) => s.resourceBase?.kind === 'directory' && existsSync(s.resourceBase.path)),
   registeredSkills.map((s) => s.resourceBase?.path).join(' | '))
-check('技能目录带齐脚本与参考', ['SKILL.md', 'obi_tools.py', 'rubbing_abbr.md', 'client.py', 'seq_tools.py', 'reference/obi-service.md', 'reference/zdic-site.md']
+check('技能目录带齐脚本与参考', ['SKILL.md', 'obi_tools.py', 'rubbing_abbr.md', 'seq_tools.py', 'reference/obi-service.md', 'reference/zdic-site.md']
   .every((f) => existsSync(join(skill.resourceBase.path, f))))
 check('技能 invocation 允许模型与用户调用', registeredSkills.every((s) => s.invocation?.modelInvocable === true && s.invocation?.userInvocable === true))
 check('apply 注册了可释放的 effect（2 组工具 + 1 技能）', effects.length === 3 && effects.every((e) => typeof e.disposer === 'function'), `effects=${effects.map((e) => e.label).join(' / ')}`)

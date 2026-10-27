@@ -21,7 +21,7 @@ $workspaceRoot = Split-Path $pluginDir -Parent
 
 # 技能名 → 该技能目录下要一起分发的资源文件
 $skills = @{
-  'obi-research' = @('SKILL.md', 'obi_tools.py', 'rubbing_abbr.md', 'client.py',
+  'obi-research' = @('SKILL.md', 'obi_tools.py', 'rubbing_abbr.md',
                      'analyze_glyph.py', 'parts_annotate.py', 'seq_tools.py', 'viz_seq.py',
                      'reference/obi-service.md', 'reference/zdic-site.md')
 }

@@ -19,13 +19,6 @@ PLUGIN = os.path.join(HOME, "dsh-plugin-obi")
 pkg = json.load(open(os.path.join(PLUGIN, "package.json"), encoding="utf-8"))
 VER, NAME = pkg["version"], pkg["name"]
 
-API_BASE = os.environ.get("OBI_API_BASE", "http://127.0.0.1:8791")
-API_BASE_LAN = os.environ.get("OBI_API_BASE_LAN", "http://127.0.0.1:8791")
-try:
-    API_KEY = open(os.path.join(HOME, "obi_api_server", ".api_key"), encoding="ascii").read().strip()
-except Exception:
-    API_KEY = os.environ.get("OBI_API_KEY", "")
-
 EXTS = (".zip", ".tgz", ".tar.gz", ".rar", ".7z")
 EXT_LABEL = {"zip": "Windows 友好，解压即得顶层目录", "tgz": "tar.gz（Linux/macOS 友好）",
              "rar": "RAR 压缩包", "7z": "7z 压缩包"}
@@ -161,36 +154,7 @@ HTML = f"""<!DOCTYPE html>
 <p class="sub">前提：已装 DSH 与 Node ≥ 18。<b>不需要 npm install</b>（<code>@deepseek-ai/*</code> 由 DSH 父级 node_modules 提供）。
 完整说明（含 Linux/macOS 命令、热加载 <code>?v=N</code> 原理、卸载）见 <a href="INSTALL.md">INSTALL.md</a>。</p>
 
-<h2>三、配套数据服务（技能 §11 用到，密钥已直接给出）</h2>
-<table>
-<tr><th>项</th><th>值</th></tr>
-<tr><td>地址</td><td><code>{API_BASE}</code>（校园网）／<code>{API_BASE_LAN}</code>（局域网）</td></tr>
-<tr><td><b>密钥</b></td><td><code id="k">{API_KEY}</code>　<span class="sub">（临时服务，仅校园网使用）</span></td></tr>
-<tr><td>鉴权方式</td><td>请求头 <code>X-API-Key: {API_KEY}</code>，或 <code>Authorization: Bearer {API_KEY}</code>；<code>/health</code> 免鉴权</td></tr>
-<tr><td>能力</td><td>
-<b>① 字形向量库</b> 220,473 条（跨来源形近检索）<br>
-<b>② 构件·部首库</b> 6,753 字形（构件分解 / 构件反查 / 构件图渲染）<br>
-<b>③ 知识图谱</b> 15,098 实体、699,346 字位（字位级辞例、异体关系）<br>
-<b>④ 释文数据库</b> 145,780 句 / 779,446 字（义类关键词 413 类、AI 翻译与分析、逐字词性字义）</td></tr>
-<tr><td>客户端</td><td>包内 <code>skills/obi-research/client.py</code></td></tr>
-</table>
-
-<p><b>三行跑通</b>：</p>
-<pre>curl -H "X-API-Key: {API_KEY}" "{API_BASE}/comp/char?code=U60119"
-# → {{"found":true,"components_raw":"U50001-1,U500AE-2", ...}}
-
-curl -H "X-API-Key: {API_KEY}" "{API_BASE}/txt/fragment?fragment_id=H28209"
-# → 3 句释文 + AI 翻译 + 逐字词性/字义
-
-python -c "import sys; sys.path.insert(0,'skills/obi-research'); \
-from client import ObiDataClient; \
-c=ObiDataClient('{API_BASE}', api_key='{API_KEY}'); \
-print(c.health()); print(c.investigate('glyph.png'))"</pre>
-
-<div class="warn"><b>注意</b>：数据服务是<b>可选增强</b>，不是插件运行的必需依赖。拿不到服务或网络不通时，
-<code>obi_*</code>（算法服务）与 <code>zdic_*</code>（汉典站点）照常可用；这一节只是多一层"候选/证据"。</div>
-
-<h2>四、在线预览技能正文</h2>
+<h2>三、在线预览技能正文</h2>
 <ul>
 <li><a href="docs/obi-research_SKILL.md">obi-research / SKILL.md</a>（主技能：来源表 → 证据规则 → 工具速查 → 链路）</li>
 <li><a href="docs/obi-service.md">reference/obi-service.md</a>（算法服务完整契约与实测记录）</li>
@@ -198,7 +162,7 @@ print(c.health()); print(c.investigate('glyph.png'))"</pre>
 <li><a href="docs/README_plugin.md">插件 README</a>（完整设计与配置说明）</li>
 </ul>
 
-<h2>五、关于证据的怀疑原则（摘自技能）</h2>
+<h2>四、关于证据的怀疑原则（摘自技能）</h2>
 <p class="sub">本工具链的任何输出<b>都不是结论，只是线索</b>。无论来自算法模型、著录释文、传世字书还是论文，都可能出错；
 任何单一来源都不足以定论，至少两个独立来源一致才可暂定，并须主动寻找反证。结论请按
 <b>已证／暂定／存疑／未定</b> 四级呈现。详见技能正文开头。</p>

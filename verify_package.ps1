@@ -34,7 +34,7 @@ if ($missing.Count) { "  ⚠ 安装版缺少（未发布或属新增）: " + ($m
 
 Write-Output "`n=== 4) 关键文件核对 ==="
 foreach ($rel in @("package.json", "lib\index.js", "lib\epistemics.js", "skills\obi-research\SKILL.md",
-                   "skills\obi-research\client.py", "skills\obi-research\reference\obi-service.md",
+                   "skills\obi-research\reference\obi-service.md",
                    "skills\obi-research\reference\zdic-site.md", "INSTALL.md", "README.md",
                    "cordis.patch.example.yml")) {
     $p = Join-Path $root $rel
