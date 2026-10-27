@@ -1,0 +1,44 @@
+# 把本插件加进某个 profile 的用户补丁层（`$DSH_HOME/profiles/<profile>/cordis.patch.yml`）。
+#
+# 该文件是一个**顶层 YAML 数组**的 loader 补丁项；`- insert: [...]` 表示向插件树插入新行。
+# 行的 `id` 是补丁定位键（后续层可按 id 覆盖 config），`name` 是模块名（即本插件包名），
+# `config` 是传给插件 `Config` 的配置。web profile 的 `patchReload: live` 会在保存后热应用。
+
+- insert:
+    - id: obi-toolchain
+      name: 'dsh-plugin-obi-toolchain'
+      config:
+        # ── 簇 A：甲骨文算法服务 ──────────────────────────────────────────
+        # 算法服务根地址（换部署环境时改这里）
+        baseUrl: 'https://obi-gateway.example.com/obi'
+        # 哈希名作为图片入参的方式：'path' 交服务端取（默认，省流量）；'data' 先下载再上传
+        hashNameMode: 'path'
+        # obi_get_image / zdic_glyph_image 的落盘目录（留空 = <系统临时目录>/dsh-obi-images）
+        imageDir: ''
+        # 工具返回给模型的文本上限（字符）
+        maxResultChars: 12000
+        # 是否注册簇 A 的技能 / 工具
+        registerSkill: true
+        registerTools: true
+
+        # ── 簇 B：汉典 zdic.net（与簇 A **不是一回事**，可独立开关）────────
+        # 是否注册簇 B 的 zdic_* 工具
+        registerZdicTools: true
+        # 是否注册 zdic-toolchain 技能（站点结构、解析契约、合规须知）
+        registerZdicSkill: true
+        # 是否注册跨簇桥接工具 crosscheck_zdic_obi（需 registerTools 同时为 true）
+        registerBridgeTools: true
+        # 抓取礼仪：串行最小间隔（毫秒）——请勿调得太小
+        zdicMinIntervalMs: 350
+        # 该站首个 TLS 连接常被 RST（ECONNRESET），故默认重试 4 次
+        zdicRetries: 4
+        zdicTimeoutMs: 30000
+        # 磁盘缓存目录（留空 = <系统临时目录>/dsh-zdic-cache）与有效期
+        zdicCacheDir: ''
+        zdicCacheTtlMs: 604800000
+        # 离线模式：只用缓存不发请求（做可复现分析时可打开）
+        zdicOffline: false
+
+        # ── 通用 ──────────────────────────────────────────────────────────
+        # 诊断日志（用于确认插件真的加载了；留空不写）
+        logFile: ''

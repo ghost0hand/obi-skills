@@ -1,0 +1,19 @@
+# 依赖（插件在 profile 里以 file: 安装，仓库不存依赖）
+node_modules/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# 运行期日志与冒烟测试产物（会写绝对路径、带本机信息，不入库）
+test/*.log
+test/smoke-zdic-cache/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 打包产物
+*.zip
