@@ -1,12 +1,10 @@
-﻿# 把工作区里的技能源文件同步进插件包。
+# 把工作区里的技能源文件同步进插件包。
 #
 # 单一事实来源是工作区里的 ../<skill>/（开发/维护在这里改），
 # 插件包内的 skills/ 是分发用的**副本**——改完技能正文后跑一次本脚本，
 # 否则插件注册的技能仍是旧正文（本机曾因此踩过一次坑）。
 #
-# 现在有**两个技能**（两个簇）：
-#   obi-agent-toolchain  —— 簇 A：甲骨文算法服务
-#   zdic-toolchain       —— 簇 B：汉典 zdic.net 站点
+# 现在只有**一个技能**：obi-research（含两份深度参考与 6 个脚本）
 #
 # 用法：powershell -File sync-skill.ps1 [-Publish] [-BumpVersion N]
 #   -Publish 额外把整个包同步到 profile 的 node_modules（需要写 ~/.dsh 的权限）
@@ -23,9 +21,9 @@ $workspaceRoot = Split-Path $pluginDir -Parent
 
 # 技能名 → 该技能目录下要一起分发的资源文件
 $skills = @{
-  'obi-agent-toolchain' = @('SKILL.md', 'obi_tools.py', 'rubbing_abbr.md', 'client.py',
-                            'analyze_glyph.py', 'parts_annotate.py', 'seq_tools.py', 'viz_seq.py')
-  'zdic-toolchain'      = @('SKILL.md')
+  'obi-research' = @('SKILL.md', 'obi_tools.py', 'rubbing_abbr.md', 'client.py',
+                     'analyze_glyph.py', 'parts_annotate.py', 'seq_tools.py', 'viz_seq.py',
+                     'reference/obi-service.md', 'reference/zdic-site.md')
 }
 
 foreach ($skill in $skills.Keys) {
@@ -36,7 +34,9 @@ foreach ($skill in $skills.Keys) {
   foreach ($f in $skills[$skill]) {
     $src = Join-Path $workspaceSkill $f
     if (-not (Test-Path $src)) { Write-Warning "跳过缺失文件：$skill/$f"; continue }
-    Copy-Item -LiteralPath $src -Destination (Join-Path $bundledSkill $f) -Force
+    $dst = Join-Path $bundledSkill $f
+    New-Item -ItemType Directory -Force -Path (Split-Path $dst -Parent) | Out-Null
+    Copy-Item -LiteralPath $src -Destination $dst -Force
     Write-Host "已同步 $skill/$f"
   }
 }

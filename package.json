@@ -1,8 +1,8 @@
 {
   "name": "dsh-plugin-obi-toolchain",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
-  "description": "甲骨文研究工具链 DSH 插件（空间集合）：簇 A＝obi_* 算法服务工具，簇 B＝zdic_* 汉典站点工具，另有跨簇桥接。含 obi-agent-toolchain 与 zdic-toolchain 两份技能。",
+  "description": "甲骨文研究工具链 DSH 插件：obi_* 算法服务工具（10 个）＋ zdic_* 汉典站点工具（9 个），一份 obi-research 技能（方法论 + 证据规则 + 深度参考）。",
   "type": "module",
   "main": "lib/index.js",
   "exports": {

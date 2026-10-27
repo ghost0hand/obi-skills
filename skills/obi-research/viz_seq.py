@@ -365,7 +365,7 @@ def build_html(img_path, model: Model, corpus, title, subtitle, out_html):
 
     corpus_html = ""
     if corpus:
-        corpus_html = ("<h2>对照：《合集》17409正 的著录释文（簇 A 语料库，独立来源）</h2>"
+        corpus_html = ("<h2>对照：《合集》17409正 的著录释文（算法服务语料库，独立来源）</h2>"
                        "<ol class='corpus'>" + "".join(f"<li>{c}</li>" for c in corpus) + "</ol>"
                        "<div class='note'>两源一致只提高可信度、<b>不构成证明</b>；且两边转写习惯不同"
                        "（语料写「有／憂／祖／咎」，模型按 <code>隶定[0]</code> 写「㞢／𡆥／且／求」）。"

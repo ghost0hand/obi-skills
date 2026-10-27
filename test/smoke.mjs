@@ -23,9 +23,10 @@ const GOOD_HASH = 'bmrfvifjzieqejoazrmvxbuolwmh.jpg' // 服务端资源目录实
 const CDN_HASH = 'cdmwxggkiewgmdugongjpslerbya.jpg' // /images/ 404，但文献 CDN 可取（分桶 0053）
 const BAD_HASH = 'qqqqqqqqqqqqqqqqqqqqqqqqqqqq.jpg' // 两条通道都不存在
 
-const LOG_FILE = join(HERE, 'smoke.log')
-const IMAGE_DIR = join(HERE, 'smoke-images')
-const ZDIC_CACHE = join(HERE, 'smoke-zdic-cache')
+// 路径可用环境变量重定向（CI / 沙箱里把产物写到临时目录）
+const LOG_FILE = process.env.OBI_SMOKE_LOG ?? join(HERE, 'smoke.log')
+const IMAGE_DIR = process.env.OBI_SMOKE_IMAGE_DIR ?? join(HERE, 'smoke-images')
+const ZDIC_CACHE = process.env.OBI_SMOKE_ZDIC_CACHE ?? join(HERE, 'smoke-zdic-cache')
 
 let passed = 0
 let failed = 0
@@ -66,51 +67,47 @@ check('Config 默认值生效', config.baseUrl.includes('obi-gateway.example.com
 
 apply(ctx, { ...config, logFile: LOG_FILE, imageDir: IMAGE_DIR, zdicCacheDir: ZDIC_CACHE })
 
-check('注册了 10 个簇A obi_* 工具', registeredTools.filter((t) => t.name.startsWith('obi_')).length === 10, registeredTools.map((t) => t.name).join(', '))
-check('注册了 9 个簇B zdic_* 工具', registeredTools.filter((t) => t.name.startsWith('zdic_')).length === 9)
-check('注册了 1 个跨簇桥接工具', registeredTools.filter((t) => t.name.startsWith('crosscheck_')).length === 1)
+check('注册了 10 个 obi_* 工具', registeredTools.filter((t) => t.name.startsWith('obi_')).length === 10, registeredTools.map((t) => t.name).join(', '))
+check('注册了 9 个 zdic_* 工具', registeredTools.filter((t) => t.name.startsWith('zdic_')).length === 9)
+check('没有遗留的并列工具', registeredTools.every((t) => !t.name.startsWith('crosscheck_')), registeredTools.filter((t) => t.name.startsWith('crosscheck_')).map((t) => t.name).join(','))
 check('工具名唯一', new Set(registeredTools.map((t) => t.name)).size === registeredTools.length)
 check('每个工具都有 description / parameters / output', registeredTools.every((t) =>
   typeof t.description === 'string' && t.description.length > 20 &&
   t.parameters?.type === 'object' && typeof t.parameters.properties === 'object' &&
   t.output?.schema?.required?.includes('text') && typeof t.output.render === 'function'))
-// ── 分簇标注与怀疑原则必须注入到**每一个**工具的 description ──────────────
-const doubtKey = '结果仅为线索'
+
+// ── 来源注记必须注入到**每一个**工具的 description ──────────────────────────
+const SOURCE_KEY = '｜来源：'
 const OBI_TOOLS = ['obi_classify', 'obi_recognize', 'obi_radical', 'obi_compare', 'obi_char_search',
   'obi_image_search', 'obi_text_search', 'obi_interpretation', 'obi_get_image', 'obi_detect']
 const ZDIC_TOOLS = ['zdic_char', 'zdic_explain', 'zdic_dictionary', 'zdic_phonology', 'zdic_evolution',
   'zdic_oracle_refs', 'zdic_glyph_image', 'zdic_related', 'zdic_sitemap']
+const descOf = (n) => registeredTools.find((t) => t.name === n)?.description ?? ''
 
-check('每个工具 description 都带分簇标注', registeredTools.every((t) =>
-  t.description.startsWith('[簇A·甲骨文算法服务]') || t.description.startsWith('[簇B·汉典站点]')
-  || t.description.startsWith('[跨簇桥接·不属于任一簇]')),
-  registeredTools.filter((t) => !t.description.startsWith('[')).map((t) => t.name).join(',') || '（全部合规）')
-check('每个工具 description 都注入怀疑原则', registeredTools.every((t) => t.description.includes(doubtKey)),
-  registeredTools.filter((t) => !t.description.includes(doubtKey)).map((t) => t.name).join(',') || '（全部合规）')
-check('簇A 工具标注为簇A', OBI_TOOLS.every((n) => registeredTools.find((t) => t.name === n)?.description.includes('[簇A·甲骨文算法服务]')))
-check('簇B 工具标注为簇B', ZDIC_TOOLS.every((n) => registeredTools.find((t) => t.name === n)?.description.includes('[簇B·汉典站点]')))
-check('桥接工具明确标注「不属于任一簇」+「不产生结论」', (() => {
-  const d = registeredTools.find((t) => t.name === 'crosscheck_zdic_obi')?.description ?? ''
-  return d.includes('不属于任一簇') && d.includes('不产生结论')
-})())
+check('每个工具 description 都带来源注记', registeredTools.every((t) => t.description.includes(SOURCE_KEY)),
+  registeredTools.filter((t) => !t.description.includes(SOURCE_KEY)).map((t) => t.name).join(',') || '（全部合规）')
+check('每个工具 description 都声明「线索非结论」', registeredTools.every((t) => t.description.includes('线索非结论')),
+  registeredTools.filter((t) => !t.description.includes('线索非结论')).map((t) => t.name).join(',') || '（全部合规）')
+check('obi_* 标注来源＝甲骨文算法服务', OBI_TOOLS.every((n) => descOf(n).includes('来源：甲骨文算法服务')))
+check('zdic_* 标注来源＝汉典 zdic.net', ZDIC_TOOLS.every((n) => descOf(n).includes('来源：汉典 zdic.net')))
+check('工具描述里不再出现分簇词汇', registeredTools.every((t) => !t.description.includes('簇')))
 
-check('注册了 2 个技能（两簇各一份）', registeredSkills.length === 2, registeredSkills.map((s) => s.name).join(','))
-check('技能名正确', registeredSkills.map((s) => s.name).sort().join(',') === 'obi-agent-toolchain,zdic-toolchain')
+check('注册了 1 个技能', registeredSkills.length === 1, registeredSkills.map((s) => s.name).join(','))
+check('技能名正确', registeredSkills[0]?.name === 'obi-research')
 
-const skill = registeredSkills.find((s) => s.name === 'obi-agent-toolchain')
-const zdicSkill = registeredSkills.find((s) => s.name === 'zdic-toolchain')
+const skill = registeredSkills[0]
 const skillText = skill?.content ?? ''
-const zdicSkillText = zdicSkill?.content ?? ''
-check('技能正文非空且含关键小节', typeof skillText === 'string' && skillText.length > 5000 && skillText.includes('长程推理链路'))
-check('簇A 技能含分簇声明与怀疑原则', skillText.includes('互不相同的簇') && skillText.includes('单一来源不定论'))
-check('簇B 技能正文非空且含站点合规说明', zdicSkillText.length > 3000 && zdicSkillText.includes('robots'))
-check('簇B 技能含同一份怀疑原则', zdicSkillText.includes('单一来源不定论') && zdicSkillText.includes('主动找反证'))
-check('技能带 source（注册契约必填，缺了消费方会报错）', registeredSkills.every((s) => typeof s.source === 'string' && s.source.length > 0), String(skill?.source))
+check('技能正文含来源表与证据规则', skillText.includes('来源与证据强度') && skillText.includes('单一来源不定论'))
+check('技能正文含工具速查', skillText.includes('obi_recognize') && skillText.includes('zdic_oracle_refs'))
+check('技能正文不含分簇词汇', !skillText.includes('簇'))
+check('技能正文指向两份深度参考', skillText.includes('reference/obi-service.md') && skillText.includes('reference/zdic-site.md'))
+check('技能带 source（注册契约必填）', registeredSkills.every((s) => typeof s.source === 'string' && s.source.length > 0), String(skill?.source))
 check('技能 resourceBase 指向真实目录', registeredSkills.every((s) => s.resourceBase?.kind === 'directory' && existsSync(s.resourceBase.path)),
   registeredSkills.map((s) => s.resourceBase?.path).join(' | '))
-check('簇A 技能目录内带齐三件套', ['SKILL.md', 'obi_tools.py', 'rubbing_abbr.md'].every((f) => existsSync(join(skill.resourceBase.path, f))))
+check('技能目录带齐脚本与参考', ['SKILL.md', 'obi_tools.py', 'rubbing_abbr.md', 'client.py', 'seq_tools.py', 'reference/obi-service.md', 'reference/zdic-site.md']
+  .every((f) => existsSync(join(skill.resourceBase.path, f))))
 check('技能 invocation 允许模型与用户调用', registeredSkills.every((s) => s.invocation?.modelInvocable === true && s.invocation?.userInvocable === true))
-check('apply 注册了可释放的 effect（2 工具簇 + 2 技能）', effects.length === 4 && effects.every((e) => typeof e.disposer === 'function'), `effects=${effects.map((e) => e.label).join(' / ')}`)
+check('apply 注册了可释放的 effect（2 组工具 + 1 技能）', effects.length === 3 && effects.every((e) => typeof e.disposer === 'function'), `effects=${effects.map((e) => e.label).join(' / ')}`)
 
 const byName = new Map(registeredTools.map((t) => [t.name, t]))
 check('工具集完整', ['obi_classify', 'obi_recognize', 'obi_radical', 'obi_compare', 'obi_char_search',
@@ -229,15 +226,15 @@ if (OFFLINE) {
     check('非法图片入参报错可读', String(error).includes('无法识别的图片输入'), String(error).slice(0, 80))
   }
 
-  // ── 簇 B（汉典 zdic.net）────────────────────────────────────────────────
-  console.log('\n== 簇B 真实调用（汉典站点）==')
+  // ── 汉典站点（汉典 zdic.net）────────────────────────────────────────────────
+  console.log('\n== 汉典站点 真实调用（汉典站点）==')
 
   try {
     const { value } = await call('zdic_char', { char: '好' })
-    // 输出头用的是「【簇B·汉典 zdic.net】」（站点名），描述里的分簇标注是「[簇B·汉典站点]」，两者不同
-    const ok = value.text.includes('【簇B·汉典 zdic.net】') && value.text.includes('女') && value.text.includes('597D')
+    // 输出头用的是「【汉典 zdic.net】」（站点名），描述里的来源标注是「[汉典站点·汉典站点]」，两者不同
+    const ok = value.text.includes('【汉典 zdic.net】') && value.text.includes('女') && value.text.includes('597D')
     check('zdic_char 取字头档案（部首/统一码）', ok, value.text.split('\n').slice(0, 5).join(' | ').slice(0, 160))
-    check('zdic_char 输出标注来源簇且非定论', value.text.includes('第三方') || value.text.includes('非定论'))
+    check('zdic_char 输出标注来源来源且非定论', value.text.includes('第三方') || value.text.includes('非定论'))
   } catch (error) { check('zdic_char', false, String(error).slice(0, 160)) }
 
   try {
@@ -256,16 +253,16 @@ if (OFFLINE) {
     check('zdic_oracle_refs 给出可喂 obi_interpretation 的调用式', value.text.includes('obi_interpretation(name="合集"'))
   } catch (error) { check('zdic_oracle_refs', false, String(error).slice(0, 160)) }
 
-  // 跨簇通路 1：zdic 出的合号 → obi 取辞例
+  // 跨来源通路 1：zdic 出的合号 → obi 取辞例
   if (hejiFromZdic) {
     try {
       const { value } = await call('obi_interpretation', { name: '合集', id: hejiFromZdic })
-      check(`跨簇通路1：合${hejiFromZdic} → obi_interpretation（簇A）`,
+      check(`跨来源通路1：合${hejiFromZdic} → obi_interpretation（算法服务）`,
         value.text.includes('释文') || value.text.includes('库内无释文'), value.text.split('\n')[0].slice(0, 100))
-    } catch (error) { check('跨簇通路1', false, String(error).slice(0, 160)) }
+    } catch (error) { check('跨来源通路1', false, String(error).slice(0, 160)) }
   }
 
-  // 跨簇通路 2：zdic 字形 SVG → 栅格化 → obi 识别
+  // 跨来源通路 2：zdic 字形 SVG → 栅格化 → obi 识别
   let glyphPath = null
   try {
     const { value } = await call('zdic_glyph_image', { char: '好', script: 'jiaguwen', index: 0 })
@@ -277,19 +274,12 @@ if (OFFLINE) {
   if (glyphPath) {
     try {
       const { value } = await call('obi_classify', { image: glyphPath })
-      check('跨簇通路2a：栅格化字形被簇A 判为「摹本单字」', value.text.includes('摹本'), value.text.split('\n')[0])
+      check('跨来源通路2a：栅格化字形被算法服务 判为「摹本单字」', value.text.includes('摹本'), value.text.split('\n')[0])
       const rec = await call('obi_recognize', { image: glyphPath })
-      check('跨簇通路2b：簇A 识别该字形 top1 = 好', rec.value.text.includes('好'), rec.value.text.split('\n').slice(1, 3).join(' | ').slice(0, 160))
-    } catch (error) { check('跨簇通路2', false, String(error).slice(0, 160)) }
+      check('跨来源通路2b：算法服务 识别该字形 top1 = 好', rec.value.text.includes('好'), rec.value.text.split('\n').slice(1, 3).join(' | ').slice(0, 160))
+    } catch (error) { check('跨来源通路2', false, String(error).slice(0, 160)) }
   }
 
-  // 桥接工具（真实跑一次，limits 调到最小以避免过多请求）
-  try {
-    const { value } = await call('crosscheck_zdic_obi', { char: '好', limit: 3, glyph_checks: 1 })
-    check('crosscheck_zdic_obi 输出并列对照表', value.text.includes('逐条对照') && value.text.includes('统计'))
-    check('crosscheck_zdic_obi 声明只搬运不产生结论', value.text.includes('不是证明') || value.text.includes('不构成证明'))
-    check('crosscheck_zdic_obi 区分「未命中」与「否定」', value.text.includes('不构成') && value.text.includes('否定'))
-  } catch (error) { check('crosscheck_zdic_obi', false, String(error).slice(0, 200)) }
 
   // robots 合规：绝不碰站点接口
   try {
@@ -299,13 +289,13 @@ if (OFFLINE) {
     check('多字入参被拒绝且提示清晰', String(error).includes('需要一个汉字'), String(error).slice(0, 80))
   }
 
-  // 取消信号必须传播到簇B 的站点抓取（zdic 工具的 execute 也要进 AsyncLocalStorage）
+  // 取消信号必须传播到汉典站点 的站点抓取（zdic 工具的 execute 也要进 AsyncLocalStorage）
   // 用一个几乎不可能已被缓存的字，配一个已中止的 signal：不传播的话会真的联网成功
   try {
     await call('zdic_char', { char: '龘' }, { signal: AbortSignal.abort() })
-    check('簇B 工具传播 exec.signal（中止的 signal 应导致失败）', false, '居然成功了 —— 取消信号未传播')
+    check('汉典站点 工具传播 exec.signal（中止的 signal 应导致失败）', false, '居然成功了 —— 取消信号未传播')
   } catch (error) {
-    check('簇B 工具传播 exec.signal（中止的 signal 导致失败）',
+    check('汉典站点 工具传播 exec.signal（中止的 signal 导致失败）',
       /abort/i.test(String(error)), String(error).slice(0, 140))
   }
 }

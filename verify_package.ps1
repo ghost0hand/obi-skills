@@ -33,8 +33,9 @@ if ($diff.Count) { "  ✗ 内容不一致: " + ($diff -join ", ") } else { "  �
 if ($missing.Count) { "  ⚠ 安装版缺少（未发布或属新增）: " + ($missing -join ", ") } else { "  ✓ 安装版无缺失" }
 
 Write-Output "`n=== 4) 关键文件核对 ==="
-foreach ($rel in @("package.json", "lib\index.js", "lib\epistemics.js", "skills\obi-agent-toolchain\SKILL.md",
-                   "skills\obi-agent-toolchain\client.py", "skills\zdic-toolchain\SKILL.md", "INSTALL.md", "README.md",
+foreach ($rel in @("package.json", "lib\index.js", "lib\epistemics.js", "skills\obi-research\SKILL.md",
+                   "skills\obi-research\client.py", "skills\obi-research\reference\obi-service.md",
+                   "skills\obi-research\reference\zdic-site.md", "INSTALL.md", "README.md",
                    "cordis.patch.example.yml")) {
     $p = Join-Path $root $rel
     $ok = Test-Path $p

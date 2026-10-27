@@ -126,10 +126,11 @@ HTML = f"""<!DOCTYPE html>
 <h1>甲骨文研究工具链 · DSH 插件</h1>
 <p class="sub">包名 <code>{NAME}</code>　最新版本 <code>{VER}</code>　许可证 MIT　· 本页即下载入口（共 {n_all} 个包，{len(sections)} 个版本）</p>
 
-<div class="ok"><b>这是什么</b>：一个 DeepSeek Harness（DSH）插件。装上后会话技能目录里会多出两份技能：<br>
-· <b>obi-agent-toolchain</b>（簇 A：甲骨文算法服务 10 个工具 ＋ §11 四个远程数据源用法）<br>
-· <b>zdic-toolchain</b>（簇 B：汉典 zdic.net 9 个工具）<br>
-另有 1 个跨簇桥接工具 <code>crosscheck_zdic_obi</code>。共 <b>21 个工具 + 2 份技能</b>。</div>
+<div class="ok"><b>这是什么</b>：一个 DeepSeek Harness（DSH）插件。装上后会话技能目录里会多出一份技能 <b>obi-research</b>
+（方法论 + 证据规则 + 19 个工具速查，深度细节见技能目录下的 <code>reference/</code>），以及 <b>19 个原生工具</b>：<br>
+· <code>obi_*</code> 10 个（甲骨文算法服务：识别、比对、语料检索、释文、取图、检测）<br>
+· <code>zdic_*</code> 9 个（汉典 zdic.net：字头、释义、字书、音韵、字形谱系、著录号、字形栅格化、索引）<br>
+两类来源可以互相喂输入，但结论不合并。</div>
 
 <h2>一、下载</h2>
 <table>
@@ -171,7 +172,7 @@ HTML = f"""<!DOCTYPE html>
 <b>② 构件·部首库</b> 6,753 字形（构件分解 / 构件反查 / 构件图渲染）<br>
 <b>③ 知识图谱</b> 15,098 实体、699,346 字位（字位级辞例、异体关系）<br>
 <b>④ 释文数据库</b> 145,780 句 / 779,446 字（义类关键词 413 类、AI 翻译与分析、逐字词性字义）</td></tr>
-<tr><td>客户端</td><td>包内 <code>skills/obi-agent-toolchain/client.py</code></td></tr>
+<tr><td>客户端</td><td>包内 <code>skills/obi-research/client.py</code></td></tr>
 </table>
 
 <p><b>三行跑通</b>：</p>
@@ -181,18 +182,19 @@ HTML = f"""<!DOCTYPE html>
 curl -H "X-API-Key: {API_KEY}" "{API_BASE}/txt/fragment?fragment_id=H28209"
 # → 3 句释文 + AI 翻译 + 逐字词性/字义
 
-python -c "import sys; sys.path.insert(0,'skills/obi-agent-toolchain'); \
+python -c "import sys; sys.path.insert(0,'skills/obi-research'); \
 from client import ObiDataClient; \
 c=ObiDataClient('{API_BASE}', api_key='{API_KEY}'); \
 print(c.health()); print(c.investigate('glyph.png'))"</pre>
 
 <div class="warn"><b>注意</b>：数据服务是<b>可选增强</b>，不是插件运行的必需依赖。拿不到服务或网络不通时，
-簇 A（算法服务）与簇 B（汉典站点）照常可用；§11 只是多一层"候选/证据"。</div>
+<code>obi_*</code>（算法服务）与 <code>zdic_*</code>（汉典站点）照常可用；这一节只是多一层"候选/证据"。</div>
 
 <h2>四、在线预览技能正文</h2>
 <ul>
-<li><a href="docs/obi-agent-toolchain_SKILL.md">obi-agent-toolchain / SKILL.md</a>（主技能：§0 实测要点 → §11 四个远程数据源）</li>
-<li><a href="docs/zdic-toolchain_SKILL.md">zdic-toolchain / SKILL.md</a>（簇 B）</li>
+<li><a href="docs/obi-research_SKILL.md">obi-research / SKILL.md</a>（主技能：来源表 → 证据规则 → 工具速查 → 链路）</li>
+<li><a href="docs/obi-service.md">reference/obi-service.md</a>（算法服务完整契约与实测记录）</li>
+<li><a href="docs/zdic-site.md">reference/zdic-site.md</a>（站点结构、解析契约、robots 与栅格化）</li>
 <li><a href="docs/README_plugin.md">插件 README</a>（完整设计与配置说明）</li>
 </ul>
 
