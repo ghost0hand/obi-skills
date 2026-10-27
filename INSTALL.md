@@ -48,6 +48,7 @@ Linux/macOS 等价命令：`cp -r lib skills package.json README.md cordis.patch
     - id: obi-toolchain
       name: 'dsh-plugin-obi-toolchain'
       config:
+        # 模型算法服务根地址（obi_* 工具走它；与下面 §四 的字库数据服务 obi-data-api 无关）
         baseUrl: 'https://obi-gateway.example.com/obi'
         hashNameMode: 'path'
         registerZdicTools: true

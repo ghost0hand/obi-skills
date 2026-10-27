@@ -9,7 +9,7 @@
       name: 'dsh-plugin-obi-toolchain'
       config:
         # ── 甲骨文算法服务（obi_*）────────────────────────────────────────
-        # 算法服务根地址（换部署环境时改这里）
+        # 模型算法服务根地址（识别/比对/检索等 obi_* 工具走它；与字库数据服务 obi-data-api 无关）
         baseUrl: 'https://obi-gateway.example.com/obi'
         # 哈希名作为图片入参的方式：'path' 交服务端取（默认，省流量）；'data' 先下载再上传
         hashNameMode: 'path'

@@ -42,13 +42,21 @@ Copy-Item <包目录>\lib, <包目录>\skills, <包目录>\package.json, <包目
       # 裸名会 ERR_MODULE_NOT_FOUND，插件被静默跳过（既没有 obi_* 工具，也没有 skill）。
       name: 'file:///C:/Users/<用户名>/.dsh/profiles/<profile>/node_modules/dsh-plugin-obi-toolchain/lib/index.js'
       config:
-        baseUrl: 'https://<你的算法服务地址>/<prefix>'   # 必填，除非用默认值
+        baseUrl: 'https://<模型算法服务地址>/<prefix>'   # 模型推理/检索服务（识别、比对、语料检索…），不是字库数据服务
         registerTools: true            # obi_* 工具
         registerZdicTools: true        # zdic_* 工具
         logFile: ''                    # 填一个可写路径可看到加载日志
 ```
 
 完整的可复制示例见 [`cordis.patch.example.yml`](cordis.patch.example.yml)（含抓取限速、缓存、离线等全部字段）。
+
+### ⚠️ 三个不同的服务，别混
+
+| 服务 | 谁在用 | 地址怎么配 |
+|---|---|---|
+| **模型算法服务**（识别/分类/构件/比对/检索/检测/取图） | 插件里 10 个 `obi_*` 工具 | 就是上面配置里的 `baseUrl` |
+| **字库/语料数据服务**（`obi-data-api`：字形向量、构件库、知识图谱、释文） | **没有工具用它**；只有 Python `client.py` 可选调用 | 环境变量 `OBI_DATA_API` + `OBI_API_KEY`，与 `baseUrl` 无关 |
+| **整片语序服务**（`workflow_pipeline`，检测→语序→释文串） | 只有 `seq_tools.py` 用，端口 8800 | 该脚本内部配置 |
 
 ### 3. 生效
 
