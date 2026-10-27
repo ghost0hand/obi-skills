@@ -1,6 +1,6 @@
 # 安装说明（给接收方）
 
-本包是 **DeepSeek Harness（DSH）插件** `dsh-plugin-obi-toolchain` **v1.1.1**，内含 1 份技能与 19 个工具：
+本包是 **DeepSeek Harness（DSH）插件** `dsh-plugin-obi-toolchain` **v1.2.0**，内含 1 份技能与 19 个工具：
 
 | 内容 | 说明 |
 |---|---|
@@ -27,8 +27,8 @@
 ## 二、安装（方式 A：手工放入 profile，推荐，不需要 pnpm）
 
 ```powershell
-# 1) 解压后进入包目录（解压出来是 dsh-plugin-obi-toolchain-1.1.0/）
-$pkg = "C:\path\to\dsh-plugin-obi-toolchain-1.1.0"
+# 1) 解压后进入包目录（解压出来是 dsh-plugin-obi-toolchain-1.2.0/）
+$pkg = "C:\path\to\dsh-plugin-obi-toolchain-1.2.0"
 $dest = "$env:USERPROFILE\.dsh\profiles\web\node_modules\dsh-plugin-obi-toolchain"
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
 Copy-Item "$pkg\lib","$pkg\skills","$pkg\package.json","$pkg\README.md","$pkg\cordis.patch.example.yml" $dest -Recurse -Force
@@ -85,7 +85,7 @@ skill: 已注册 obi-research（resourceBase=…）
 
 ```bash
 npm i -g pnpm                                  # 若未装
-dsh plugin --profile web add file:/path/to/dsh-plugin-obi-toolchain-1.1.0
+dsh plugin --profile web add file:/path/to/dsh-plugin-obi-toolchain-1.2.0
 ```
 
 ---
@@ -123,11 +123,11 @@ Remove-Item "$env:USERPROFILE\.dsh\profiles\web\node_modules\dsh-plugin-obi-tool
 
 ---
 
-## 六、包内文件清单（v1.1.1）
+## 六、包内文件清单（v1.2.0）
 
 ```
-dsh-plugin-obi-toolchain-1.1.1/
-├─ package.json                    # name=dsh-plugin-obi-toolchain, version=1.1.1
+dsh-plugin-obi-toolchain-1.2.0/
+├─ package.json                    # name=dsh-plugin-obi-toolchain, version=1.2.0
 ├─ README.md                       # 完整设计与实现说明（含配置项、合规约束、设计取舍）
 ├─ INSTALL.md                       # 本文件
 ├─ cordis.patch.example.yml         # 补丁层示例（算法服务 / 网点抓取 / 通用三段）
