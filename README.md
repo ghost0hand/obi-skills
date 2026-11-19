@@ -90,3 +90,4 @@ skill: 已注册 obi-research（resourceBase=…）
 删掉补丁层里那段 `- insert:`（热生效），或连同 `node_modules\dsh-plugin-obi-toolchain` 一起删掉。
 
 更多细节（配置全表、合规约束、设计取舍、算法服务契约）见 [`INSTALL.md`](INSTALL.md) 与技能目录下的 `reference/`。
+后来新增的能力（整片语序预测、部件级标注、数据服务层）与各自边界，见 [`CHANGELOG.md`](CHANGELOG.md)。
