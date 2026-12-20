@@ -4,7 +4,7 @@
 
 <h1 align="center">甲骨文研究工具链</h1>
 
-<p align="center">面向 DeepSeek Harness 的甲骨文研究插件</p>
+<p align="center">DeepSeek Harness 插件 · 数字甲骨共创中心（CDOBI）</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/DeepSeek%20Harness-plugin-4D6BFE?style=flat-square" alt="DeepSeek Harness 插件">
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="#做什么">做什么</a> ·
+  <a href="#功能">功能</a> ·
   <a href="#安装">安装</a> ·
   <a href="CHANGELOG.md">进展</a> ·
   <a href="INSTALL.md">安装说明</a> ·
@@ -24,27 +24,22 @@
 
 ---
 
-## 做什么
+## 功能
 
-数字甲骨共创中心（CDOBI）的甲骨文研究插件。装上以后，会话里多出 **1 份技能 `obi-research`** 和 **19 个原生工具**：
+DeepSeek Harness（DSH）插件 `dsh-plugin-obi-toolchain`，在会话中提供一份技能 `obi-research` 和 19 个原生工具。
 
-- **技能**：专家考释方法、六条证据规则、19 个工具速查与典型链路；深度细节放在 `reference/`，按需读。
-- **工具**，两类来源：
-
-| 工具 | 来源 | 能做什么 |
+| 工具 | 来源 | 功能 |
 |---|---|---|
-| `obi_*` × 10 | 甲骨文算法服务（模型推理 + 语料检索） | 拓片/摹本分类、单字识别候选、构件拆解、相似度比对、图搜图、语料与释文检索、按哈希名取图、整片逐字检测 |
-| `zdic_*` × 9 | 汉典 zdic.net（第三方编纂） | 字头档案、释义、康熙/说文/段注、音韵方言、七段字形谱系、甲骨著录号（合集号）、字形 SVG→PNG、索引与 sitemap |
+| `obi_*`（10 个） | 甲骨文算法服务（模型推理与语料检索） | 拓片/摹本分类、单字识别候选、构件拆解、相似度比对、图搜图、语料与释文检索、按哈希名取图、整片逐字检测 |
+| `zdic_*`（9 个） | 汉典 zdic.net（第三方编纂） | 字头档案、释义、康熙/说文/段注、音韵方言、七段字形谱系、甲骨著录号（合集号）、字形 SVG→PNG、索引与 sitemap |
 
-两类来源可以互相喂输入（站点出的合集号拿去取辞例；站点出的字形栅格化后拿去判读），但**结论不合并**——工具返回的是线索，不是结论。
+技能正文包括考释方法、证据使用规则、工具参数与典型流程；接口说明和实测记录放在技能目录的 `reference/` 下。
 
-典型用法：认一个甲骨字（识别 → 查辞例 → 查字形谱系与音义 → 按证据强度写结论）；把单字拆成部件并标注像素框；整片拓片一次拿到「逐字框 + 语序 + 释文串」。
-
----
+两类工具可以组合使用：例如将汉典站点的字形 SVG 栅格化后送入算法服务识别，或以站点给出的合集号调用 `obi_interpretation` 检索释文。各工具的返回属于参考材料，部分工具会在输出中附上来源与证据类型说明。
 
 ## 安装
 
-### 1. 把包放进 profile
+### 1. 复制到 profile
 
 ```powershell
 $dest = "$env:USERPROFILE\.dsh\profiles\<profile>\node_modules\dsh-plugin-obi-toolchain"
@@ -52,45 +47,44 @@ New-Item -ItemType Directory -Force -Path $dest | Out-Null
 Copy-Item <包目录>\lib, <包目录>\skills, <包目录>\package.json, <包目录>\README.md, <包目录>\INSTALL.md -Destination $dest -Recurse -Force
 ```
 
-`<profile>` 是你实际在用的 profile（本机桌面版是 `desktop`，用 `dsh web` 时是 `web`）。**要拷整个 `lib` 与 `skills` 目录**，不要只拷单个文件。
+`<profile>` 为实际使用的 profile（桌面版为 `desktop`，`dsh web` 为 `web`）。需要复制整个 `lib` 与 `skills` 目录。
 
-### 2. 在 profile 的补丁层里注册
+### 2. 在 profile 的补丁层中注册
 
-编辑 `~\.dsh\profiles\<profile>\cordis.patch.yml`，追加：
+编辑 `~\.dsh\profiles\<profile>\cordis.patch.yml`，加入：
 
 ```yaml
 - insert:
     - id: obi-toolchain
-      # 用绝对 file:/// URL，不要写裸包名：
-      # cordis loader 只在宿主安装目录（app.asar）里解析裸包名，不会去 profile 的 node_modules 找，
-      # 裸名会 ERR_MODULE_NOT_FOUND，插件被静默跳过（既没有 obi_* 工具，也没有 skill）。
+      # 使用绝对 file:/// URL。cordis loader 只在宿主安装目录（app.asar）内解析裸包名，
+      # 不会查找 profile 的 node_modules；裸包名会因 ERR_MODULE_NOT_FOUND 被跳过。
       name: 'file:///C:/Users/<用户名>/.dsh/profiles/<profile>/node_modules/dsh-plugin-obi-toolchain/lib/index.js'
       config:
-        baseUrl: 'https://<模型算法服务地址>/<prefix>'   # 模型推理/检索服务（识别、比对、语料检索…），不是字库数据服务
+        baseUrl: 'https://<模型算法服务地址>/<prefix>'   # 模型推理/检索服务
         registerTools: true            # obi_* 工具
         registerZdicTools: true        # zdic_* 工具
-        logFile: ''                    # 填一个可写路径可看到加载日志
+        logFile: ''                    # 可写路径，用于记录加载日志
 ```
 
-完整的可复制示例见 [`cordis.patch.example.yml`](cordis.patch.example.yml)（含抓取限速、缓存、离线等全部字段）。
+完整字段见 [`cordis.patch.example.yml`](cordis.patch.example.yml)（含抓取间隔、缓存、离线等选项）。
+
+配置项中 `baseUrl` 指模型算法服务。另有字库/语料数据服务（字形向量、构件库、知识图谱、释文），其数据不公开，不在本仓库中，插件不依赖该服务；整片语序服务（`workflow_pipeline`，端口 8800）由 `seq_tools.py` 使用。
 
 ### 3. 生效
 
-- 桌面版：**重启 DeepSeek Harness**；
-- `dsh web`：profile 默认 `patchReload: live`，保存补丁层即热应用；改了 `lib/*.js` 需要在 `name` 末尾递增 `?v=N` 强制重新 import（ESM 按 URL 缓存）。
-
-> **三个不同的服务，别混**：`baseUrl` 指的是**模型算法服务**（10 个 `obi_*` 工具用它）；**字库/语料数据服务**（字形向量、构件库、知识图谱、释文）数据不可开源、不在本仓库，插件也不依赖它；**整片语序服务**（`workflow_pipeline`，端口 8800）只有 `seq_tools.py` 用。
+- 桌面版：重启 DeepSeek Harness。
+- `dsh web`：profile 默认 `patchReload: live`，保存补丁层后生效；修改 `lib/*.js` 后需在 `name` 末尾递增 `?v=N` 以重新导入模块（ESM 按 URL 缓存）。
 
 ---
 
 ## 验证
 
 ```bash
-node test/smoke.mjs --offline   # 只查注册契约，不发网络请求
-node test/smoke.mjs             # 额外真实调用算法服务
+node test/smoke.mjs --offline   # 仅检查注册契约，不发起网络请求
+node test/smoke.mjs             # 另外实际调用算法服务
 ```
 
-配了 `logFile` 后，插件每次 `apply` 会写：
+配置 `logFile` 后，每次 `apply` 会写入：
 
 ```
 apply: baseUrl=… obiTools=true zdicTools=true
@@ -99,16 +93,16 @@ apply: 已注册 9 个 zdic_* 工具
 skill: 已注册 obi-research（resourceBase=…）
 ```
 
-日志有增长就说明插件真的加载了。也可以直接问模型：「列一下 `obi_` 和 `zdic_` 开头的工具」。
+也可以直接询问模型已注册的工具：「列一下 `obi_` 和 `zdic_` 开头的工具」。
 
 ---
 
 ## 卸载
 
-删掉补丁层里那段 `- insert:`（热生效），或连同 `node_modules\dsh-plugin-obi-toolchain` 一起删掉。
+删除补丁层中的 `- insert:` 段（热生效），或同时删除 `node_modules\dsh-plugin-obi-toolchain`。
 
-更多细节（配置全表、合规约束、设计取舍、算法服务契约）见 [`INSTALL.md`](INSTALL.md) 与技能目录下的 `reference/`。
-字库整合、OBIMD 扩充与智能体（序列预测、部件标注、prompt）的进展，见 [`CHANGELOG.md`](CHANGELOG.md)。
+配置、合规约束、设计说明与算法服务契约见 [`INSTALL.md`](INSTALL.md) 及技能目录下的 `reference/`；
+字库整合、OBIMD 扩充与智能体进展见 [`CHANGELOG.md`](CHANGELOG.md)。
 
 ---
 
