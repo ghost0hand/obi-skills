@@ -2,7 +2,7 @@
   <img src="docs/cdobi-seal.png" width="136" alt="数字甲骨共创中心（CDOBI）">
 </p>
 
-<h1 align="center">甲骨文研究工具链</h1>
+<h1 align="center">甲骨文研究 Skills</h1>
 
 <p align="center">数字甲骨共创中心（CDOBI）</p>
 
