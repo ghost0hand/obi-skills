@@ -102,7 +102,8 @@ skill: 已注册 obi-research（resourceBase=…）
 删除补丁层中的 `- insert:` 段（热生效），或同时删除 `node_modules\dsh-plugin-obi-toolchain`。
 
 配置、合规约束、设计说明与算法服务契约见 [`INSTALL.md`](INSTALL.md) 及技能目录下的 `reference/`；
-字库整合、OBIMD 扩充与智能体进展见 [`CHANGELOG.md`](CHANGELOG.md)。
+字库整合、OBIMD 扩充与智能体进展见 [`CHANGELOG.md`](CHANGELOG.md)；
+在 WorkBuddy、Claude、ChatGPT（Codex）中安装见 [`docs/install-other-agents.md`](docs/install-other-agents.md)。
 
 ---
 
